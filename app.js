@@ -11,3 +11,75 @@ function draw(now){requestAnimationFrame(draw);if(screen!=='game')return;if(char
 document.getElementById("openComparison").addEventListener("click", () => {
     show("comparison");
 });
+
+// 미식축구 측면은 오른쪽 골대를 공격 방향으로 사용한다.
+const footballGoal = document.querySelector('.hot[data-s="football"][data-i="4"]');
+if (footballGoal) {
+    const footballGoalShape = footballGoal.querySelector('.shape');
+    if (footballGoalShape) {
+        footballGoalShape.innerHTML =
+            '<g stroke="#ffcf56" stroke-width="7" fill="none"><path d="M1140 210v110h50V210 M1165 320v55"/></g>' +
+            '<rect x="1100" y="178" width="130" height="25" rx="12" fill="#101b28" stroke="#ffc16b"/>' +
+            '<text x="1165" y="195" text-anchor="middle" fill="white" font-size="12">득점 방식</text>';
+    }
+}
+
+const footballArenaSvg = document.querySelector('#arena svg');
+if (footballArenaSvg) {
+    const footballDirection = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+    footballDirection.setAttribute('aria-label', '미식축구 공격 방향');
+    footballDirection.innerHTML =
+        '<path d="M760 350h120" stroke="#ffcf56" stroke-width="10" stroke-linecap="round" opacity=".9"/>' +
+        '<path d="M860 330l35 20-35 20z" fill="#ffcf56" opacity=".9"/>' +
+        '<text x="825" y="385" text-anchor="middle" fill="#ffcf56" font-size="16" font-weight="bold">ATTACK RIGHT</text>';
+    footballArenaSvg.appendChild(footballDirection);
+}
+
+round = function () {
+    let n;
+    do {
+        n = Math.floor(Math.random() * 4);
+    } while (n === lastRoute);
+    lastRoute = n;
+    const ys = [110, 210, 330, 430];
+    receiver = {
+        x: sport === 'rugby' ? 250 : 720 + n * 55,
+        y: ys[n]
+    };
+    aim = {
+        x: sport === 'rugby' ? 380 : 520,
+        y: 270
+    };
+    power = 0;
+    flight = null;
+    charging = false;
+    $('route').textContent = 'ROUTE · ' +
+        (sport === 'rugby' ? '후방 지원 ' + (n + 1) : routes[n]);
+    $('score').textContent = `성공 ${wins} / 시도 ${total}`;
+    stamp = performance.now();
+};
+
+origin = function () {
+    return { x: sport === 'rugby' ? 490 : 260, y: 270 };
+};
+
+function drawFootballGoal() {
+    requestAnimationFrame(drawFootballGoal);
+    if (screen !== 'game' || sport !== 'football') return;
+    c.save();
+    c.fillStyle = '#ffcf56';
+    c.fillRect(975, 210, 8, 140);
+    c.fillRect(970, 210, 18, 8);
+    c.beginPath();
+    c.moveTo(979, 210);
+    c.lineTo(979, 145);
+    c.strokeStyle = '#ffcf56';
+    c.lineWidth = 7;
+    c.stroke();
+    c.beginPath();
+    c.moveTo(979, 145);
+    c.lineTo(1035, 145);
+    c.stroke();
+    c.restore();
+}
+requestAnimationFrame(drawFootballGoal);
