@@ -24,17 +24,6 @@ if (footballGoal) {
     }
 }
 
-const footballArenaSvg = document.querySelector('#arena svg');
-if (footballArenaSvg) {
-    const footballDirection = document.createElementNS('http://www.w3.org/2000/svg', 'g');
-    footballDirection.setAttribute('aria-label', '미식축구 공격 방향');
-    footballDirection.innerHTML =
-        '<path d="M760 350h120" stroke="#ffcf56" stroke-width="10" stroke-linecap="round" opacity=".9"/>' +
-        '<path d="M860 330l35 20-35 20z" fill="#ffcf56" opacity=".9"/>' +
-        '<text x="825" y="385" text-anchor="middle" fill="#ffcf56" font-size="16" font-weight="bold">ATTACK RIGHT</text>';
-    footballArenaSvg.appendChild(footballDirection);
-}
-
 round = function () {
     let n;
     do {
