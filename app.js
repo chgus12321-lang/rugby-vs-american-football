@@ -16,7 +16,18 @@ document.querySelectorAll('#arena svg g[transform^="translate("]').forEach(playe
 });
 document.querySelectorAll('.hot').forEach(e=>{e.onclick=()=>detail(e.dataset.s,+e.dataset.i);e.onkeydown=x=>{if(x.key==='Enter')e.click()}});
 function detail(s,i){sport=s;topic=i;let d=data[s][i],other=s==='rugby'?'football':'rugby';$('article').innerHTML=`<div class="detailhero ${s}"><div class="eyebrow">${s.toUpperCase()} · ${i+1}/5</div><h2>${names[i]}</h2><h3>${d[0]}</h3></div><div class="tabs">${names.map((n,j)=>`<button data-topic="${j}">${n}</button>`).join('')}<button id="compare">상대 종목 보기 →</button></div><section class="placeholder" style="color:#e5edf4;min-height:0;border-style:solid"><h2>핵심 규칙</h2><p>${d[1]}</p><h3>알아두기</h3><p>${d[2]}</p><h3>상대 종목과 비교</h3><p>${data[other][i][0]} — ${data[other][i][1]}</p><a style="color:#9be3c9" href="${s==='rugby'?'https://passport.world.rugby/laws-of-the-game/laws-by-number/':'https://operations.nfl.com/rules-officiating/2026-nfl-rulebook'}" target="_blank" rel="noopener">공식 규정 출처 ↗</a></section>`;document.querySelectorAll('[data-topic]').forEach(e=>e.onclick=()=>detail(s,+e.dataset.topic));$('compare').onclick=()=>detail(other,i);show('detail')}
-let c=$('field').getContext('2d'),aim,receiver,route,charging=false,power=0,flight=null,wins=0,total=0,lastRoute=-1,stamp=0,aimKeys={},aimPreviousFrame=0;const routes=['슬랜트','아웃','포스트','컬'];function round(){let n;do{n=Math.floor(Math.random()*4)}while(n===lastRoute);lastRoute=n;let ys=[110,210,330,430];receiver={x:sport==='rugby'?250:650+n*55,y:ys[n]};aim={x:sport==='rugby'?380:550,y:270};power=0;flight=null;charging=false;aimKeys={};$('route').textContent='ROUTE · '+(sport==='rugby'?'후방 지원 '+(n+1):routes[n]);$('score').textContent=`성공 ${wins} / 시도 ${total}`;stamp=performance.now()}function openGame(s){sport=s;wins=total=0;show('game');$('gameTitle').textContent=s==='rugby'?'RUGBY PASS':'QB PASS';$('message').textContent='조준 후 패스하세요';round()}document.querySelectorAll('[data-game]').forEach(e=>e.onclick=()=>openGame(e.dataset.game));$('reset').onclick=()=>openGame(sport);function origin(){return {x:sport==='rugby'?490:120,y:270}}function move(dx,dy){if(!flight){aim.x=Math.max(30,Math.min(970,aim.x+dx));aim.y=Math.max(30,Math.min(510,aim.y+dy))}}function startCharge(){if(screen==='game'&&!flight&&!charging){power=0;charging=true}}function release(){if(!charging)return;charging=false;let o=origin(),angle=Math.atan2(aim.y-o.y,aim.x-o.x),dist=power*9;flight={o,x:o.x+Math.cos(angle)*dist,y:o.y+Math.sin(angle)*dist,t:performance.now()};total++}let keys={ArrowLeft:[-15,0],ArrowRight:[15,0],ArrowUp:[0,-15],ArrowDown:[0,15]};document.addEventListener('keydown',e=>{if(screen==='start'){show('stadium');return}if(screen!=='game'||sport==='rugby')return;if(keys[e.key]){e.preventDefault();if(!flight)aimKeys[e.key]=true}if(e.code==='Space'){e.preventDefault();if(!e.repeat)startCharge()}});document.addEventListener('keyup',e=>{if(keys[e.key]){e.preventDefault();aimKeys[e.key]=false}if(e.code==='Space'&&screen==='game'){e.preventDefault();release()}});window.addEventListener('blur',()=>{charging=false;aimKeys={}});document.querySelectorAll('[data-move]').forEach(e=>{const directions={left:'ArrowLeft',right:'ArrowRight',up:'ArrowUp',down:'ArrowDown'};const arrow=directions[e.dataset.move];e.onpointerdown=x=>{x.preventDefault();e.setPointerCapture(x.pointerId);aimKeys[arrow]=true};e.onpointerup=()=>{aimKeys[arrow]=false};e.onpointercancel=()=>{aimKeys[arrow]=false}});$('throw').onpointerdown=e=>{e.preventDefault();e.target.setPointerCapture(e.pointerId);startCharge()};$('throw').onpointerup=release;$('throw').onpointercancel=()=>charging=false;
+let c=$('field').getContext('2d'),aim,receiver,route,charging=false,power=0,flight=null,wins=0,total=0,lastRoute=-1,stamp=0,aimKeys={},aimPreviousFrame=0,receiverRouteElapsed=0;const routes=['슬랜트','아웃','포스트','컬'];function round(){let n;do{n=Math.floor(Math.random()*4)}while(n===lastRoute);lastRoute=n;receiver={x:sport==='rugby'?250:150,y:270};aim={x:sport==='rugby'?380:520,y:270};power=0;flight=null;charging=false;aimKeys={};receiverRouteElapsed=0;$('route').textContent=sport==='rugby'?'ROUTE · 후방 지원 '+(n+1):'';$('score').textContent=`성공 ${wins} / 시도 ${total}`;stamp=performance.now()}function openGame(s){sport=s;wins=total=0;show('game');$('gameTitle').textContent=s==='rugby'?'RUGBY PASS':'QB PASS';$('message').textContent='조준 후 패스하세요';round()}document.querySelectorAll('[data-game]').forEach(e=>e.onclick=()=>openGame(e.dataset.game));$('reset').onclick=()=>openGame(sport);function origin(){return {x:sport==='rugby'?490:50,y:270}}function move(dx,dy){if(!flight){aim.x=Math.max(30,Math.min(970,aim.x+dx));aim.y=Math.max(30,Math.min(510,aim.y+dy))}}function startCharge(){if(screen==='game'&&!flight&&!charging){power=0;charging=true}}function release(){if(!charging)return;charging=false;let o=origin(),angle=Math.atan2(aim.y-o.y,aim.x-o.x),dist=power*9;flight={o,x:o.x+Math.cos(angle)*dist,y:o.y+Math.sin(angle)*dist,t:performance.now()};total++}let keys={ArrowLeft:[-15,0],ArrowRight:[15,0],ArrowUp:[0,-15],ArrowDown:[0,15]};document.addEventListener('keydown',e=>{if(screen==='start'){show('stadium');return}if(screen!=='game'||sport==='rugby')return;if(keys[e.key]){e.preventDefault();if(!flight)aimKeys[e.key]=true}if(e.code==='Space'){e.preventDefault();if(!e.repeat)startCharge()}});document.addEventListener('keyup',e=>{if(keys[e.key]){e.preventDefault();aimKeys[e.key]=false}if(e.code==='Space'&&screen==='game'){e.preventDefault();release()}});window.addEventListener('blur',()=>{charging=false;aimKeys={}});document.querySelectorAll('[data-move]').forEach(e=>{const directions={left:'ArrowLeft',right:'ArrowRight',up:'ArrowUp',down:'ArrowDown'};const arrow=directions[e.dataset.move];e.onpointerdown=x=>{x.preventDefault();e.setPointerCapture(x.pointerId);aimKeys[arrow]=true};e.onpointerup=()=>{aimKeys[arrow]=false};e.onpointercancel=()=>{aimKeys[arrow]=false}});$('throw').onpointerdown=e=>{e.preventDefault();e.target.setPointerCapture(e.pointerId);startCharge()};$('throw').onpointerup=release;$('throw').onpointercancel=()=>charging=false;
+function footballRoutePosition(progress){
+    const p=Math.max(0,Math.min(1,progress));
+    if(lastRoute===0)return{x:150+p*620,y:270-p*170};
+    if(lastRoute===1){
+        if(p<.55)return{x:150+p/.55*500,y:270};
+        return{x:650,y:270+(p-.55)/.45*160};
+    }
+    if(lastRoute===2)return{x:150+p*620,y:270-p*p*170};
+    if(p<.65)return{x:150+p/.65*520,y:270};
+    return{x:670-(p-.65)/.35*100,y:270-(p-.65)/.35*110};
+}
 function draw(now){requestAnimationFrame(draw);if(screen!=='game')return;if(charging)power=Math.min(100,power+1.15);$('meter').style.width=power+'%';$('powerText').textContent='강도 '+Math.round(power)+' / 100';
 if(sport==='football'&&!flight){
     const delta=Math.min((now-(aimPreviousFrame||now))/1000,0.05);
@@ -24,9 +35,80 @@ if(sport==='football'&&!flight){
     let dy=(aimKeys.ArrowDown?1:0)-(aimKeys.ArrowUp?1:0);
     const magnitude=Math.hypot(dx,dy)||1;
     move(dx/magnitude*245*delta,dy/magnitude*245*delta);
+    receiverRouteElapsed+=delta;
+    Object.assign(receiver,footballRoutePosition(receiverRouteElapsed/4.5));
 }
 aimPreviousFrame=now;
-c.fillStyle='#19563b';c.fillRect(0,0,1000,540);for(let i=0;i<10;i++){c.fillStyle=i%2?'#ffffff0b':'#0000000b';c.fillRect(i*100,0,100,540);c.strokeStyle='#ffffff77';c.strokeRect(i*100,0,100,540)}let o=origin();function dot(x,y,color,label){c.fillStyle=color;c.beginPath();c.arc(x,y,17,0,7);c.fill();c.fillStyle='white';c.font='bold 15px sans-serif';c.fillText(label,x-12,y+5)}dot(o.x,o.y,'#d79c42','P');dot(receiver.x,receiver.y,'#4bd39b','R');c.strokeStyle='#e1e8ed';c.setLineDash([8,8]);c.beginPath();c.moveTo(o.x,o.y);c.lineTo(aim.x,aim.y);c.stroke();c.setLineDash([]);c.beginPath();c.arc(aim.x,aim.y,12,0,7);c.stroke();c.fillStyle='#fff';c.font='16px sans-serif';c.fillText('목표 거리 '+Math.round(Math.hypot(receiver.x-o.x,receiver.y-o.y)/9)+'% 강도',20,30);if(flight){let f=flight,t=Math.min(1,(now-f.t)/650);dot(f.o.x+(f.x-f.o.x)*t,f.o.y+(f.y-f.o.y)*t,'#8e4927','');if(t===1){let legal=sport!=='rugby'||f.x<=o.x,ok=legal&&Math.hypot(f.x-receiver.x,f.y-receiver.y)<48;if(ok)wins++;$('message').textContent=ok?'패스 성공!':legal?'패스 실패!':'전방 패스 반칙!';round()}}}requestAnimationFrame(draw);
+c.fillStyle='#19563b';c.fillRect(0,0,1000,540);for(let i=0;i<10;i++){c.fillStyle=i%2?'#ffffff0b':'#0000000b';c.fillRect(i*100,0,100,540);c.strokeStyle='#ffffff77';c.strokeRect(i*100,0,100,540)}let o=origin();function dot(x,y,color,label){c.fillStyle=color;c.beginPath();c.arc(x,y,17,0,7);c.fill();c.fillStyle='white';c.font='bold 15px sans-serif';c.textAlign='center';c.fillText(label,x,y+5);c.textAlign='start'}dot(o.x,o.y,'#d79c42',sport==='football'?'QB':'P');dot(receiver.x,receiver.y,'#4bd39b','R');
+if(sport==='football'){
+    c.save();
+    c.fillStyle='#102318';
+    c.fillRect(820,360,160,160);
+    c.strokeStyle='#ffffff55';
+    c.lineWidth=2;
+    c.strokeRect(820,360,160,160);
+
+    const routeProgress=Math.max(0,Math.min(1,receiverRouteElapsed/4.5));
+    let miniReceiver;
+    c.setLineDash([6,6]);
+    c.strokeStyle='#ffffff55';
+    c.beginPath();
+    c.moveTo(838,470);
+    c.lineTo(962,470);
+    c.stroke();
+    c.setLineDash([]);
+
+    c.strokeStyle='#f6ca67';
+    c.fillStyle='#f6ca67';
+    c.lineWidth=5;
+    c.beginPath();
+    c.moveTo(860,470);
+    if(lastRoute===0){
+        c.lineTo(930,400);
+        miniReceiver={x:860+routeProgress*70,y:470-routeProgress*70};
+    }
+    if(lastRoute===1){
+        c.lineTo(920,470);c.lineTo(920,400);
+        miniReceiver=routeProgress<.55
+            ?{x:860+routeProgress/.55*60,y:470}
+            :{x:920,y:470+(routeProgress-.55)/.45*70};
+    }
+    if(lastRoute===2){
+        c.lineTo(910,430);c.lineTo(950,390);
+        if(routeProgress<.45)miniReceiver={x:860+routeProgress/.45*50,y:470-routeProgress/.45*40};
+        else miniReceiver={x:910+(routeProgress-.45)/.55*40,y:430-(routeProgress-.45)/.55*40};
+    }
+    if(lastRoute===3){
+        c.lineTo(920,470);c.lineTo(920,400);c.lineTo(880,400);
+        if(routeProgress<.55)miniReceiver={x:860+routeProgress/.55*60,y:470};
+        else if(routeProgress<.78)miniReceiver={x:920,y:470-(routeProgress-.55)/.23*70};
+        else miniReceiver={x:920-(routeProgress-.78)/.22*40,y:400};
+    }
+    c.stroke();
+    const end=lastRoute===0?[930,400]:lastRoute===1?[920,400]:lastRoute===2?[950,390]:[880,400];
+    c.beginPath();
+    c.moveTo(end[0],end[1]);
+    c.lineTo(end[0]-10,end[1]+2);
+    c.lineTo(end[0]-3,end[1]+10);
+    c.closePath();
+    c.fill();
+
+    c.fillStyle='#4bd39b';
+    c.beginPath();
+    c.arc(miniReceiver.x,miniReceiver.y,8,0,Math.PI*2);
+    c.fill();
+    c.strokeStyle='#ffffff';
+    c.lineWidth=2;
+    c.stroke();
+
+    c.fillStyle='#ffffff';
+    c.font='bold 14px sans-serif';
+    c.textAlign='center';
+    c.fillText(routes[lastRoute].toUpper?routes[lastRoute].toUpperCase():routes[lastRoute],900,510);
+    c.textAlign='start';
+    c.restore();
+}
+c.strokeStyle='#e1e8ed';c.setLineDash([8,8]);c.beginPath();c.moveTo(o.x,o.y);c.lineTo(aim.x,aim.y);c.stroke();c.setLineDash([]);c.beginPath();c.arc(aim.x,aim.y,12,0,7);c.stroke();c.fillStyle='#fff';c.font='16px sans-serif';c.fillText('목표 거리 '+Math.round(Math.hypot(receiver.x-o.x,receiver.y-o.y)/9)+'% 강도',20,30);if(flight){let f=flight,t=Math.min(1,(now-f.t)/650);dot(f.o.x+(f.x-f.o.x)*t,f.o.y+(f.y-f.o.y)*t,'#8e4927','');if(t===1){let legal=sport!=='rugby'||f.x<=o.x,ok=legal&&Math.hypot(f.x-receiver.x,f.y-receiver.y)<48;if(ok)wins++;$('message').textContent=ok?'패스 성공!':legal?'패스 실패!':'전방 패스 반칙!';round()}}}requestAnimationFrame(draw);
 // 핵심 규칙 비교 화면 전환
 document.getElementById("openComparison").addEventListener("click", () => {
     show("comparison");
@@ -50,10 +132,9 @@ round = function () {
         n = Math.floor(Math.random() * 4);
     } while (n === lastRoute);
     lastRoute = n;
-    const ys = [110, 210, 330, 430];
     receiver = {
-        x: sport === 'rugby' ? 250 : 720 + n * 55,
-        y: ys[n]
+        x: sport === 'rugby' ? 250 : 150,
+        y: 270
     };
     aim = {
         x: sport === 'rugby' ? 380 : 520,
@@ -64,14 +145,15 @@ round = function () {
     charging = false;
     aimKeys = {};
     aimPreviousFrame = 0;
-    $('route').textContent = 'ROUTE · ' +
-        (sport === 'rugby' ? '후방 지원 ' + (n + 1) : routes[n]);
+    receiverRouteElapsed = 0;
+    $('route').textContent =
+        sport === 'rugby' ? 'ROUTE · 후방 지원 ' + (n + 1) : '';
     $('score').textContent = `성공 ${wins} / 시도 ${total}`;
     stamp = performance.now();
 };
 
 origin = function () {
-    return { x: sport === 'rugby' ? 490 : 260, y: 270 };
+    return { x: sport === 'rugby' ? 490 : 50, y: 270 };
 };
 
 function drawFootballGoal() {
