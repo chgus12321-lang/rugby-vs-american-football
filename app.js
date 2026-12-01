@@ -83,3 +83,169 @@ function drawFootballGoal() {
     c.restore();
 }
 requestAnimationFrame(drawFootballGoal);
+
+const existingOpenGame = openGame;
+    const rugbyCanvas = $('rugbyField');
+    const rugbyContext = rugbyCanvas.getContext('2d');
+    const rugbyGameWrap = document.querySelector('.gamewrap');
+    let rugbyRunner = { x: 65, y: 270 };
+    let rugbyOpponents = [];
+    let rugbyKeys = {};
+    let rugbyResult = '';
+    let rugbyPreviousFrame = 0;
+    let rugbyElapsed = 0;
+
+    function resetRugbyRun() {
+        rugbyRunner = { x: 65, y: 270 };
+        rugbyOpponents = [
+            { x: 260, y: 100, speed: 64 },
+            { x: 390, y: 430, speed: 72 },
+            { x: 535, y: 190, speed: 68 },
+            { x: 680, y: 365, speed: 76 },
+            { x: 825, y: 120, speed: 70 }
+        ];
+        rugbyKeys = {};
+        rugbyResult = '';
+        rugbyElapsed = 0;
+        $('rugbyMessage').textContent = '방향키로 상대를 피해 오른쪽 골라인까지 달리세요!';
+    }
+
+    openGame = function (selectedSport) {
+        if (selectedSport !== 'rugby') {
+            rugbyGameWrap.classList.remove('rugby-mode');
+            return existingOpenGame(selectedSport);
+        }
+
+        sport = 'rugby';
+        wins = total = 0;
+        show('game');
+        $('gameTitle').textContent = 'RUGBY RUN';
+        rugbyGameWrap.classList.add('rugby-mode');
+        resetRugbyRun();
+    };
+
+    document.addEventListener('keydown', event => {
+        if (screen !== 'game' || sport !== 'rugby') return;
+        const directions = {
+            ArrowLeft: 'left',
+            ArrowRight: 'right',
+            ArrowUp: 'up',
+            ArrowDown: 'down'
+        };
+        if (directions[event.key]) {
+            event.preventDefault();
+            event.stopImmediatePropagation();
+            rugbyKeys[directions[event.key]] = true;
+        }
+    }, true);
+
+    document.addEventListener('keyup', event => {
+        if (screen !== 'game' || sport !== 'rugby') return;
+        const directions = {
+            ArrowLeft: 'left',
+            ArrowRight: 'right',
+            ArrowUp: 'up',
+            ArrowDown: 'down'
+        };
+        if (directions[event.key]) {
+            event.preventDefault();
+            event.stopImmediatePropagation();
+            rugbyKeys[directions[event.key]] = false;
+        }
+    }, true);
+
+    window.addEventListener('blur', () => {
+        rugbyKeys = {};
+    });
+
+    function drawRugbyRun(timestamp) {
+        requestAnimationFrame(drawRugbyRun);
+        if (screen !== 'game' || sport !== 'rugby') {
+            rugbyPreviousFrame = timestamp;
+            return;
+        }
+
+        const delta = Math.min((timestamp - (rugbyPreviousFrame || timestamp)) / 1000, 0.05);
+        rugbyPreviousFrame = timestamp;
+        rugbyElapsed += delta;
+
+        if (!rugbyResult) {
+            let dx = (rugbyKeys.right ? 1 : 0) - (rugbyKeys.left ? 1 : 0);
+            let dy = (rugbyKeys.down ? 1 : 0) - (rugbyKeys.up ? 1 : 0);
+            const magnitude = Math.hypot(dx, dy) || 1;
+            rugbyRunner.x = Math.max(28, Math.min(920, rugbyRunner.x + dx / magnitude * 245 * delta));
+            rugbyRunner.y = Math.max(36, Math.min(504, rugbyRunner.y + dy / magnitude * 245 * delta));
+
+            rugbyOpponents.forEach((opponent, index) => {
+                const towardX = rugbyRunner.x - opponent.x;
+                const towardY = rugbyRunner.y - opponent.y +
+                    Math.sin(rugbyElapsed * 2 + index) * 55;
+                const distance = Math.hypot(towardX, towardY) || 1;
+                opponent.x += towardX / distance * opponent.speed * delta;
+                opponent.y = Math.max(36, Math.min(504,
+                    opponent.y + towardY / distance * opponent.speed * delta));
+
+                if (Math.hypot(rugbyRunner.x - opponent.x, rugbyRunner.y - opponent.y) < 34) {
+                    rugbyResult = '실패! 상대 선수와 부딪혔습니다. 다시 시작해 도전하세요.';
+                }
+            });
+
+            if (rugbyRunner.x >= 920 && !rugbyResult) {
+                rugbyResult = '성공! 상대를 피해 골라인까지 도달했습니다.';
+            }
+            if (rugbyResult) $('rugbyMessage').textContent = rugbyResult;
+        }
+
+        const ctx = rugbyContext;
+        ctx.fillStyle = '#19563b';
+        ctx.fillRect(0, 0, rugbyCanvas.width, rugbyCanvas.height);
+        for (let i = 0; i < 10; i++) {
+            ctx.fillStyle = i % 2 ? '#ffffff0b' : '#0000000b';
+            ctx.fillRect(i * 100, 0, 100, rugbyCanvas.height);
+            ctx.strokeStyle = '#ffffff77';
+            ctx.beginPath();
+            ctx.moveTo(i * 100, 0);
+            ctx.lineTo(i * 100, rugbyCanvas.height);
+            ctx.stroke();
+        }
+
+        ctx.fillStyle = '#164329';
+        ctx.fillRect(920, 0, 80, rugbyCanvas.height);
+        ctx.strokeStyle = '#fff';
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo(920, 0);
+        ctx.lineTo(920, rugbyCanvas.height);
+        ctx.stroke();
+        ctx.fillStyle = '#ffffffcc';
+        ctx.font = 'bold 22px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('GOAL', 960, 270);
+
+        function drawRunner(x, y, color, hasBall) {
+            ctx.fillStyle = '#0006';
+            ctx.beginPath();
+            ctx.ellipse(x, y + 17, 21, 8, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = color;
+            ctx.beginPath();
+            ctx.arc(x, y, 17, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = '#fff';
+            ctx.fillRect(x - 10, y - 3, 20, 4);
+            if (hasBall) {
+                ctx.save();
+                ctx.translate(x + 13, y - 11);
+                ctx.rotate(-0.5);
+                ctx.fillStyle = '#8b4726';
+                ctx.beginPath();
+                ctx.ellipse(0, 0, 8, 4, 0, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            }
+        }
+
+        rugbyOpponents.forEach(opponent => drawRunner(opponent.x, opponent.y, '#c94c43', false));
+        drawRunner(rugbyRunner.x, rugbyRunner.y, '#d79c42', true);
+    }
+    requestAnimationFrame(drawRugbyRun);

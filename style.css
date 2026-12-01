@@ -194,3 +194,38 @@
         animation: none;
     }
 }
+
+.rugby-field,
+#rugbyMessage,
+.rugby-instructions {
+    display: none;
+}
+
+.gamewrap.rugby-mode .hud,
+.gamewrap.rugby-mode #field,
+.gamewrap.rugby-mode .power,
+.gamewrap.rugby-mode .controls,
+.gamewrap.rugby-mode .touch {
+    display: none;
+}
+
+.gamewrap.rugby-mode .rugby-field,
+.gamewrap.rugby-mode #rugbyMessage,
+.gamewrap.rugby-mode .rugby-instructions {
+    display: block;
+}
+
+.gamewrap.rugby-mode #rugbyMessage {
+    min-height: 42px;
+    padding: 12px;
+    border-radius: 8px;
+    background: #182532;
+    color: #f4f7fa;
+    text-align: center;
+}
+
+.gamewrap.rugby-mode .rugby-instructions {
+    margin: 10px 0;
+    color: #a9b8c6;
+    text-align: center;
+}
