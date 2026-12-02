@@ -151,6 +151,15 @@ if(sport==='football'){
     c.restore();
 }
 c.strokeStyle='#e1e8ed';c.setLineDash([8,8]);c.beginPath();c.moveTo(o.x,o.y);c.lineTo(aim.x,aim.y);c.stroke();c.setLineDash([]);c.beginPath();c.arc(aim.x,aim.y,12,0,7);c.stroke();c.fillStyle='#fff';c.font='bold 28px sans-serif';c.textAlign='left';c.fillText('목표 거리 '+Math.round(Math.hypot(receiver.x-o.x,receiver.y-o.y)/9)+'% 강도',20,38);c.textAlign='start';
+if(flight){
+    c.save();
+    c.globalAlpha=0.7;
+    c.fillStyle='#ff0000';
+    c.beginPath();
+    c.arc(flight.x,flight.y,18,0,Math.PI*2);
+    c.fill();
+    c.restore();
+}
 if(flight&&!passFlightResolved){
     const f=flight;
     const t=Math.min(1,(now-f.t)/flightDuration(f));
