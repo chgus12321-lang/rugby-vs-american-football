@@ -46,7 +46,7 @@ function flightDuration(flightState){
     return Math.max(1,distance/900*4000);
 }
 let defensiveBack={x:205,y:270},passFlightResolved=false;
-function draw(now){requestAnimationFrame(draw);if(screen!=='game')return;if(charging)power=Math.min(100,(now-chargeStartedAt)/2000*100);$('meter').style.width=power+'%';$('powerText').textContent='강도 '+Math.round(power)+' / 100';
+function draw(now){requestAnimationFrame(draw);if(screen!=='game'||sport==='rugby')return;if(charging)power=Math.min(100,(now-chargeStartedAt)/2000*100);$('meter').style.width=power+'%';$('powerText').textContent='강도 '+Math.round(power)+' / 100';
 const frameDelta=Math.min((now-(aimPreviousFrame||now))/1000,0.05);
 aimPreviousFrame=now;
 if(sport==='football'){
@@ -261,6 +261,9 @@ const existingOpenGame = openGame;
     let rugbyResult = '';
     let rugbyPreviousFrame = 0;
     let rugbyDashUsed = false;
+    let rugbyChaser = null;
+    let rugbyChaserCanCatch = false;
+    let rugbyChaseStartX = null;
     const rugbyOpponentSpeedMultiplier = 1.2;
     const rugbyDashDistance = 100;
 
@@ -284,6 +287,9 @@ const existingOpenGame = openGame;
         rugbyKeys = {};
         rugbyResult = '';
         rugbyDashUsed = false;
+        rugbyChaser = null;
+        rugbyChaserCanCatch = false;
+        rugbyChaseStartX = null;
         $('rugbyMessage').textContent = '방향키로 상대를 피해 오른쪽 골라인까지 달리세요!';
     }
 
@@ -370,10 +376,27 @@ const existingOpenGame = openGame;
                 y: Math.max(36, Math.min(504, rugbyRunner.y + dy / magnitude * 80))
             };
 
+            if (!rugbyChaser && rugbyOpponents.every(opponent => opponent.x < rugbyRunner.x)) {
+                rugbyChaser = rugbyOpponents.reduce((closest, opponent) =>
+                    Math.hypot(opponent.x - rugbyRunner.x, opponent.y - rugbyRunner.y) <
+                    Math.hypot(closest.x - rugbyRunner.x, closest.y - rugbyRunner.y)
+                        ? opponent : closest
+                );
+                rugbyChaserCanCatch = Math.random() < 0.2;
+                rugbyChaseStartX = rugbyRunner.x;
+            }
+
+            const goalApproach = rugbyChaseStartX === null ? 0 :
+                Math.max(0, Math.min(1,
+                    (rugbyRunner.x - rugbyChaseStartX) /
+                    Math.max(1, 920 - rugbyChaseStartX)));
             const opponentPositions = rugbyOpponents.map(({ x, y }) => ({ x, y }));
             rugbyOpponents.forEach((opponent, index) => {
-                let towardX = anticipatedRunner.x - opponent.x;
-                let towardY = anticipatedRunner.y - opponent.y;
+                const isChaser = opponent === rugbyChaser;
+                const targetX = isChaser ? rugbyRunner.x : anticipatedRunner.x;
+                const targetY = isChaser ? rugbyRunner.y : anticipatedRunner.y;
+                let towardX = targetX - opponent.x;
+                let towardY = targetY - opponent.y;
                 for (let otherIndex = 0; otherIndex < opponentPositions.length; otherIndex++) {
                     if (otherIndex === index) continue;
                     const other = opponentPositions[otherIndex];
@@ -387,11 +410,25 @@ const existingOpenGame = openGame;
                     }
                 }
                 const distance = Math.hypot(towardX, towardY) || 1;
-                opponent.x += towardX / distance * opponent.speed * delta;
+                const speed = isChaser
+                    ? opponent.speed + (900 - opponent.speed) * goalApproach
+                    : opponent.speed;
+                opponent.x += towardX / distance * speed * delta;
                 opponent.y = Math.max(36, Math.min(504,
-                    opponent.y + towardY / distance * opponent.speed * delta));
+                    opponent.y + towardY / distance * speed * delta));
 
-                if (Math.hypot(rugbyRunner.x - opponent.x, rugbyRunner.y - opponent.y) < 34) {
+                const runnerDistance = Math.hypot(
+                    rugbyRunner.x - opponent.x, rugbyRunner.y - opponent.y) || 1;
+                if (isChaser && runnerDistance < 34) {
+                    const offsetY = (opponent.y - rugbyRunner.y) / runnerDistance * 34;
+                    opponent.y = Math.max(36, Math.min(504, rugbyRunner.y + offsetY));
+                    const boundedOffsetY = opponent.y - rugbyRunner.y;
+                    const offsetX = Math.sqrt(Math.max(0, 34 * 34 - boundedOffsetY * boundedOffsetY));
+                    opponent.x = rugbyRunner.x + (opponent.x < rugbyRunner.x ? -1 : 1) * offsetX;
+                    if (rugbyChaserCanCatch && rugbyRunner.x >= 910) {
+                        rugbyResult = '실패! 상대 선수와 부딪혔습니다. 다시 시작해 도전하세요.';
+                    }
+                } else if (!isChaser && runnerDistance < 34) {
                     rugbyResult = '실패! 상대 선수와 부딪혔습니다. 다시 시작해 도전하세요.';
                 }
             });
