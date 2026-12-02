@@ -205,7 +205,7 @@ const existingOpenGame = openGame;
     let rugbyKeys = {};
     let rugbyResult = '';
     let rugbyPreviousFrame = 0;
-    const rugbyOpponentSpeedMultiplier = 1.1;
+    const rugbyOpponentSpeedMultiplier = 1.2;
 
     function resetRugbyRun() {
         rugbyRunner = { x: 65, y: 270 };
@@ -292,11 +292,15 @@ const existingOpenGame = openGame;
             const magnitude = Math.hypot(dx, dy) || 1;
             rugbyRunner.x = Math.max(28, Math.min(920, rugbyRunner.x + dx / magnitude * 225 * delta));
             rugbyRunner.y = Math.max(36, Math.min(504, rugbyRunner.y + dy / magnitude * 225 * delta));
+            const anticipatedRunner = {
+                x: Math.max(28, Math.min(920, rugbyRunner.x + dx / magnitude * 80)),
+                y: Math.max(36, Math.min(504, rugbyRunner.y + dy / magnitude * 80))
+            };
 
             const opponentPositions = rugbyOpponents.map(({ x, y }) => ({ x, y }));
             rugbyOpponents.forEach((opponent, index) => {
-                let towardX = rugbyRunner.x - opponent.x;
-                let towardY = rugbyRunner.y - opponent.y;
+                let towardX = anticipatedRunner.x - opponent.x;
+                let towardY = anticipatedRunner.y - opponent.y;
                 for (let otherIndex = 0; otherIndex < opponentPositions.length; otherIndex++) {
                     if (otherIndex === index) continue;
                     const other = opponentPositions[otherIndex];
