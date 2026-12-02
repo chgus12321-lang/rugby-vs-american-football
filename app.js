@@ -222,6 +222,9 @@ const existingOpenGame = openGame;
             { x: 720, y: 245, speed: 72 },
             { x: 890, y: 480, speed: 68 }
         ];
+        rugbyOpponents.forEach(opponent => {
+            opponent.speed *= rugbyOpponentSpeedMultiplier * (0.9 + Math.random() * 0.3);
+        });
         rugbyKeys = {};
         rugbyResult = '';
         rugbyElapsed = 0;
@@ -299,9 +302,9 @@ const existingOpenGame = openGame;
                 const towardY = rugbyRunner.y - opponent.y +
                     Math.sin(rugbyElapsed * 2 + index) * 55;
                 const distance = Math.hypot(towardX, towardY) || 1;
-                opponent.x += towardX / distance * opponent.speed * rugbyOpponentSpeedMultiplier * delta;
+                opponent.x += towardX / distance * opponent.speed * delta;
                 opponent.y = Math.max(36, Math.min(504,
-                    opponent.y + towardY / distance * opponent.speed * rugbyOpponentSpeedMultiplier * delta));
+                    opponent.y + towardY / distance * opponent.speed * delta));
 
                 if (Math.hypot(rugbyRunner.x - opponent.x, rugbyRunner.y - opponent.y) < 34) {
                     rugbyResult = '실패! 상대 선수와 부딪혔습니다. 다시 시작해 도전하세요.';
