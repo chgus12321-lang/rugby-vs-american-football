@@ -92,7 +92,7 @@ if(sport==='football'&&flight&&receiverStoppedAt!==null&&now-receiverStoppedAt>=
         round();
     }
 }
-c.fillStyle='#19563b';c.fillRect(0,0,1000,540);for(let i=0;i<10;i++){c.fillStyle=i%2?'#ffffff0b':'#0000000b';c.fillRect(i*100,0,100,540);c.strokeStyle='#ffffff77';c.strokeRect(i*100,0,100,540)}let o=origin();function dot(x,y,color,label){c.fillStyle=color;c.beginPath();c.arc(x,y,17,0,7);c.fill();c.fillStyle='white';c.font='bold 15px sans-serif';c.textAlign='center';c.fillText(label,x,y+5);c.textAlign='start'}dot(o.x,o.y,'#d79c42',sport==='football'?'QB':'P');dot(receiver.x,receiver.y,'#4bd39b','R');
+c.fillStyle='#19563b';c.fillRect(0,0,1000,540);for(let i=0;i<10;i++){c.fillStyle=i%2?'#ffffff0b':'#0000000b';c.fillRect(i*100,0,100,540);c.strokeStyle='#ffffff77';c.strokeRect(i*100,0,100,540)}let o=origin();function dot(x,y,color,label,radius=17){c.fillStyle=color;c.beginPath();c.arc(x,y,radius,0,7);c.fill();c.fillStyle='white';c.font='bold 15px sans-serif';c.textAlign='center';c.fillText(label,x,y+5);c.textAlign='start'}dot(o.x,o.y,'#d79c42',sport==='football'?'QB':'P');dot(receiver.x,receiver.y,'#4bd39b','R');
 if(sport==='football')dot(defensiveBack.x,defensiveBack.y,'#587be8','DB');
 if(sport==='football'){
     c.save();
@@ -150,7 +150,8 @@ c.strokeStyle='#e1e8ed';c.setLineDash([8,8]);c.beginPath();c.moveTo(o.x,o.y);c.l
 if(flight&&!passFlightResolved){
     const f=flight;
     const t=Math.min(1,(now-f.t)/650);
-    dot(f.o.x+(f.x-f.o.x)*t,f.o.y+(f.y-f.o.y)*t,'#8e4927','');
+    const ballRadius=5+46*4*t*(1-t);
+    dot(f.o.x+(f.x-f.o.x)*t,f.o.y+(f.y-f.o.y)*t,'#8e4927','',ballRadius);
     if(t===1){
         const legal=sport!=='rugby'||f.x<=o.x;
         const strengthOk=sport!=='football'||
