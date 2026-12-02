@@ -65,11 +65,12 @@ if(sport==='football'){
 
     const routeProgress=Math.max(0,Math.min(1,receiverRouteElapsed/4.5));
     let miniReceiver;
+    const lineOfScrimmageY=lastRoute===1||lastRoute===3?380:470;
     c.setLineDash([6,6]);
     c.strokeStyle='#ffffff55';
     c.beginPath();
-    c.moveTo(838,470);
-    c.lineTo(962,470);
+    c.moveTo(838,lineOfScrimmageY);
+    c.lineTo(962,lineOfScrimmageY);
     c.stroke();
     c.setLineDash([]);
 
