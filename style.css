@@ -299,3 +299,87 @@
         transition: none;
     }
 }
+/* 상세 설명 화면 디자인 개선 */
+#article .detailhero {
+    padding: 30px 40px;
+    min-height: 0;
+}
+
+#article .detailhero h2 {
+    font-size: clamp(32px, 5vw, 52px);
+    margin: 12px 0;
+}
+
+#article .detailhero h3 {
+    font-size: 20px;
+    margin: 10px 0;
+}
+
+/* 상세 설명 메뉴 */
+#article .tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 20px 0;
+}
+
+#article .tabs button {
+    font-weight: 600;
+    transition: background 0.2s ease;
+}
+
+#article .tabs button:hover {
+    background: #30465b;
+}
+
+/* 현재 선택된 규칙 강조 */
+#article .tabs button.active {
+    background: #e5edf4;
+    color: #101b28;
+    border-color: #ffffff;
+}
+
+/* 상대 종목 비교 버튼 */
+#article #compare {
+    background: #263b50;
+    border-color: #7894ad;
+}
+
+/* 상세 설명 본문 */
+#article .placeholder {
+    background: #111d2a;
+    padding: 28px;
+    border-radius: 16px;
+    text-align: left;
+}
+
+#article .placeholder h2,
+#article .placeholder h3 {
+    border-left: 4px solid #54e3a5;
+    padding-left: 12px;
+    margin-top: 24px;
+    margin-bottom: 12px;
+}
+
+#article .placeholder p {
+    font-size: 16px;
+    line-height: 1.85;
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+    margin-bottom: 20px;
+}
+
+#article .placeholder a {
+    display: inline-block;
+    padding: 8px 12px;
+    background: #1c3440;
+    border-radius: 6px;
+    text-decoration: none;
+}
+
+@media (max-width: 600px) {
+    #article .detailhero,
+    #article .placeholder {
+        padding: 20px;
+    }
+}
