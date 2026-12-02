@@ -65,15 +65,9 @@ if(sport==='football'){
 
     const routeProgress=Math.max(0,Math.min(1,receiverRouteElapsed/4.5));
     let miniReceiver;
-    const lineOfScrimmageY=lastRoute===1||lastRoute===3?380:470;
-    c.setLineDash([6,6]);
-    c.strokeStyle='#ffffff55';
-    c.beginPath();
-    c.moveTo(838,lineOfScrimmageY);
-    c.lineTo(962,lineOfScrimmageY);
-    c.stroke();
-    c.setLineDash([]);
 
+    c.save();
+    c.translate(0,-35);
     c.strokeStyle='#f6ca67';
     c.fillStyle='#f6ca67';
     c.lineWidth=5;
@@ -117,6 +111,7 @@ if(sport==='football'){
     c.lineWidth=2;
     c.stroke();
 
+    c.restore();
     c.fillStyle='#ffffff';
     c.font='bold 14px sans-serif';
     c.textAlign='center';
