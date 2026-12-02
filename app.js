@@ -67,7 +67,7 @@ if(sport==='football'){
     let miniReceiver;
 
     c.save();
-    c.translate(0,-35);
+    if(lastRoute===1)c.translate(0,-35);
     c.strokeStyle='#f6ca67';
     c.fillStyle='#f6ca67';
     c.lineWidth=5;
