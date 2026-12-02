@@ -229,3 +229,32 @@
     color: #a9b8c6;
     text-align: center;
 }
+/* 경기장 상단 메뉴 디자인 개선 */
+#stadium button {
+    padding: 12px 20px;
+    border-radius: 10px;
+    font-weight: 600;
+    letter-spacing: 0.3px;
+    transition: all 0.2s ease;
+}
+
+/* 핵심 규칙 비교 버튼 */
+#stadium #openComparison {
+    background: #e5edf4;
+    color: #101b28;
+    border: 1px solid #a8bacb;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.2);
+}
+
+/* 상단 메뉴 버튼 호버 효과 */
+#stadium button:hover {
+    background: #26394b;
+    color: #ffffff;
+    border-color: #8ca5ba;
+    transform: translateY(-2px);
+}
+
+#stadium #openComparison:hover {
+    background: #ffffff;
+    color: #101b28;
+}
