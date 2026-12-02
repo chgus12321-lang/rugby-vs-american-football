@@ -83,10 +83,10 @@ if(sport==='football'){
         miniReceiver={x:860+routeProgress*70,y:470-routeProgress*70};
     }
     if(lastRoute===1){
-        c.lineTo(920,470);c.lineTo(920,400);
+        c.lineTo(920,470);c.lineTo(920,500);
         miniReceiver=routeProgress<.55
             ?{x:860+routeProgress/.55*60,y:470}
-            :{x:920,y:470+(routeProgress-.55)/.45*70};
+            :{x:920,y:470+(routeProgress-.55)/.45*30};
     }
     if(lastRoute===2){
         c.lineTo(910,430);c.lineTo(950,390);
@@ -100,7 +100,7 @@ if(sport==='football'){
         else miniReceiver={x:920-(routeProgress-.78)/.22*40,y:400};
     }
     c.stroke();
-    const end=lastRoute===0?[930,400]:lastRoute===1?[920,400]:lastRoute===2?[950,390]:[880,400];
+    const end=lastRoute===0?[930,400]:lastRoute===1?[920,500]:lastRoute===2?[950,390]:[880,400];
     c.beginPath();
     c.moveTo(end[0],end[1]);
     c.lineTo(end[0]-10,end[1]+2);
