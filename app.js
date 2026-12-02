@@ -17,16 +17,29 @@ document.querySelectorAll('#arena svg g[transform^="translate("]').forEach(playe
 document.querySelectorAll('.hot').forEach(e=>{e.onclick=()=>detail(e.dataset.s,+e.dataset.i);e.onkeydown=x=>{if(x.key==='Enter')e.click()}});
 function detail(s,i){sport=s;topic=i;let d=data[s][i],other=s==='rugby'?'football':'rugby';$('article').innerHTML=`<div class="detailhero ${s}"><div class="eyebrow">${s.toUpperCase()} · ${i+1}/5</div><h2>${names[i]}</h2><h3>${d[0]}</h3></div><div class="tabs">${names.map((n,j)=>`<button data-topic="${j}" class="${j===i?'active':''}">${n}</button>`).join('')}<button id="compare">상대 종목 보기 →</button></div><section class="placeholder" style="color:#e5edf4;min-height:0;border-style:solid"><h2>핵심 규칙</h2><p>${d[1]}</p><h3>알아두기</h3><p>${d[2]}</p><h3>상대 종목과 비교</h3><p>${data[other][i][0]} — ${data[other][i][1]}</p><a style="color:#9be3c9" href="${s==='rugby'?'https://passport.world.rugby/laws-of-the-game/laws-by-number/':'https://operations.nfl.com/rules-officiating/2026-nfl-rulebook'}" target="_blank" rel="noopener">공식 규정 출처 ↗</a></section>`;document.querySelectorAll('[data-topic]').forEach(e=>e.onclick=()=>detail(s,+e.dataset.topic));$('compare').onclick=()=>detail(other,i);show('detail')}
 let c=$('field').getContext('2d'),aim,receiver,route,charging=false,power=0,flight=null,wins=0,total=0,lastRoute=-1,stamp=0,aimKeys={},aimPreviousFrame=0,receiverRouteElapsed=0,receiverStoppedAt=null,footballTimeoutFailed=false,chargeStartedAt=0;const routes=['슬랜트','아웃','포스트','컬'];function round(){let n;do{n=Math.floor(Math.random()*4)}while(n===lastRoute);lastRoute=n;receiver={x:sport==='rugby'?250:150,y:270};aim={x:sport==='rugby'?380:520,y:270};power=0;flight=null;charging=false;aimKeys={};receiverRouteElapsed=0;receiverStoppedAt=null;footballTimeoutFailed=false;chargeStartedAt=0;$('route').textContent=sport==='rugby'?'ROUTE · 후방 지원 '+(n+1):'';$('timeout').textContent='';$('score').textContent=`성공 ${wins} / 시도 ${total}`;stamp=performance.now()}function openGame(s){sport=s;wins=total=0;show('game');$('gameTitle').textContent=s==='rugby'?'RUGBY PASS':'QB PASS';$('message').textContent='조준 후 패스하세요';round()}document.querySelectorAll('[data-game]').forEach(e=>e.onclick=()=>openGame(e.dataset.game));$('reset').onclick=()=>openGame(sport);function origin(){return {x:sport==='rugby'?490:50,y:270}}function move(dx,dy){if(!flight){aim.x=Math.max(30,Math.min(970,aim.x+dx));aim.y=Math.max(30,Math.min(510,aim.y+dy))}}function startCharge(){if(screen==='game'&&!flight&&!charging&&!(sport==='football'&&footballTimeoutFailed)){power=0;chargeStartedAt=performance.now();charging=true}}function release(){if(!charging)return;charging=false;let o=origin(),angle=Math.atan2(aim.y-o.y,aim.x-o.x),dist=power*9,targetStrength=Math.round(Math.hypot(receiver.x-o.x,receiver.y-o.y)/9);flight={o,x:o.x+Math.cos(angle)*dist,y:o.y+Math.sin(angle)*dist,t:performance.now(),targetStrength,passPower:power};total++}let keys={ArrowLeft:[-15,0],ArrowRight:[15,0],ArrowUp:[0,-15],ArrowDown:[0,15]};document.addEventListener('keydown',e=>{if(screen==='start'){show('stadium');return}if(screen!=='game'||sport==='rugby')return;if(keys[e.key]){e.preventDefault();if(!flight)aimKeys[e.key]=true}if(e.code==='Space'){e.preventDefault();if(!e.repeat)startCharge()}});document.addEventListener('keyup',e=>{if(keys[e.key]){e.preventDefault();aimKeys[e.key]=false}if(e.code==='Space'&&screen==='game'){e.preventDefault();release()}});window.addEventListener('blur',()=>{charging=false;aimKeys={}});document.querySelectorAll('[data-move]').forEach(e=>{const directions={left:'ArrowLeft',right:'ArrowRight',up:'ArrowUp',down:'ArrowDown'};const arrow=directions[e.dataset.move];e.onpointerdown=x=>{x.preventDefault();e.setPointerCapture(x.pointerId);aimKeys[arrow]=true};e.onpointerup=()=>{aimKeys[arrow]=false};e.onpointercancel=()=>{aimKeys[arrow]=false}});$('throw').onpointerdown=e=>{e.preventDefault();e.target.setPointerCapture(e.pointerId);startCharge()};$('throw').onpointerup=release;$('throw').onpointercancel=()=>charging=false;
+const footballRoutePaths=[
+    [{x:160,y:120},{x:360,y:120},{x:590,y:235}],
+    [{x:210,y:390},{x:410,y:390},{x:410,y:475}],
+    [{x:250,y:170},{x:520,y:170},{x:710,y:270}],
+    [{x:190,y:410},{x:500,y:410},{x:550,y:410},{x:480,y:445}]
+];
 function footballRoutePosition(progress){
-    const p=Math.max(0,Math.min(1,progress));
-    if(lastRoute===0)return{x:150+p*620,y:270-p*170};
-    if(lastRoute===1){
-        if(p<.55)return{x:150+p/.55*500,y:270};
-        return{x:650,y:270+(p-.55)/.45*160};
-    }
-    if(lastRoute===2)return{x:150+p*620,y:270-p*p*170};
-    if(p<.65)return{x:150+p/.65*520,y:270};
-    return{x:670-(p-.65)/.35*100,y:270-(p-.65)/.35*110};
+    const points=footballRoutePaths[lastRoute];
+    const routePosition=Math.max(0,Math.min(1,progress))*(points.length-1);
+    const segment=Math.min(Math.floor(routePosition),points.length-2);
+    const fraction=routePosition-segment;
+    const start=points[segment];
+    const end=points[segment+1];
+    return{
+        x:start.x+(end.x-start.x)*fraction,
+        y:start.y+(end.y-start.y)*fraction
+    };
+}
+function footballMiniRoutePoint(point,start,maxX,maxY){
+    return{
+        x:850+(point.x-start.x)/maxX*80,
+        y:455+(point.y-start.y)/maxY*35
+    };
 }
 let defensiveBack={x:205,y:270};
 function draw(now){requestAnimationFrame(draw);if(screen!=='game')return;if(charging)power=Math.min(100,(now-chargeStartedAt)/2000*100);$('meter').style.width=power+'%';$('powerText').textContent='강도 '+Math.round(power)+' / 100';
@@ -90,43 +103,32 @@ if(sport==='football'){
     c.lineWidth=2;
     c.strokeRect(820,360,160,160);
 
-    const routeProgress=Math.max(0,Math.min(1,receiverRouteElapsed/4.5));
-    let miniReceiver;
+    const routePoints=footballRoutePaths[lastRoute];
+    const routeStart=routePoints[0];
+    const maxRouteX=Math.max(...routePoints.map(point=>point.x-routeStart.x))||1;
+    const maxRouteY=Math.max(...routePoints.map(point=>Math.abs(point.y-routeStart.y)))||1;
+    const miniPoints=routePoints.map(point=>
+        footballMiniRoutePoint(point,routeStart,maxRouteX,maxRouteY));
+    const miniReceiver=footballMiniRoutePoint(receiver,routeStart,maxRouteX,maxRouteY);
 
-    c.save();
-    if(lastRoute===1)c.translate(0,-35);
     c.strokeStyle='#f6ca67';
     c.fillStyle='#f6ca67';
     c.lineWidth=5;
     c.beginPath();
-    c.moveTo(860,470);
-    if(lastRoute===0){
-        c.lineTo(930,400);
-        miniReceiver={x:860+routeProgress*70,y:470-routeProgress*70};
-    }
-    if(lastRoute===1){
-        c.lineTo(920,470);c.lineTo(920,500);
-        miniReceiver=routeProgress<.55
-            ?{x:860+routeProgress/.55*60,y:470}
-            :{x:920,y:470+(routeProgress-.55)/.45*30};
-    }
-    if(lastRoute===2){
-        c.lineTo(910,430);c.lineTo(950,390);
-        if(routeProgress<.45)miniReceiver={x:860+routeProgress/.45*50,y:470-routeProgress/.45*40};
-        else miniReceiver={x:910+(routeProgress-.45)/.55*40,y:430-(routeProgress-.45)/.55*40};
-    }
-    if(lastRoute===3){
-        c.lineTo(920,470);c.lineTo(920,400);c.lineTo(880,400);
-        if(routeProgress<.55)miniReceiver={x:860+routeProgress/.55*60,y:470};
-        else if(routeProgress<.78)miniReceiver={x:920,y:470-(routeProgress-.55)/.23*70};
-        else miniReceiver={x:920-(routeProgress-.78)/.22*40,y:400};
-    }
+    c.moveTo(miniPoints[0].x,miniPoints[0].y);
+    miniPoints.slice(1).forEach(point=>c.lineTo(point.x,point.y));
     c.stroke();
-    const end=lastRoute===0?[930,400]:lastRoute===1?[920,500]:lastRoute===2?[950,390]:[880,400];
+    const end=miniPoints[miniPoints.length-1];
+    const beforeEnd=miniPoints[miniPoints.length-2];
+    const directionLength=Math.hypot(end.x-beforeEnd.x,end.y-beforeEnd.y)||1;
+    const directionX=(end.x-beforeEnd.x)/directionLength;
+    const directionY=(end.y-beforeEnd.y)/directionLength;
+    const arrowBaseX=end.x-directionX*12;
+    const arrowBaseY=end.y-directionY*12;
     c.beginPath();
-    c.moveTo(end[0],end[1]);
-    c.lineTo(end[0]-10,end[1]+2);
-    c.lineTo(end[0]-3,end[1]+10);
+    c.moveTo(end.x,end.y);
+    c.lineTo(arrowBaseX-directionY*5,arrowBaseY+directionX*5);
+    c.lineTo(arrowBaseX+directionY*5,arrowBaseY-directionX*5);
     c.closePath();
     c.fill();
 
@@ -138,7 +140,6 @@ if(sport==='football'){
     c.lineWidth=2;
     c.stroke();
 
-    c.restore();
     c.fillStyle='#ffffff';
     c.font='bold 14px sans-serif';
     c.textAlign='center';
@@ -170,10 +171,7 @@ round = function () {
         n = Math.floor(Math.random() * 4);
     } while (n === lastRoute);
     lastRoute = n;
-    receiver = {
-        x: sport === 'rugby' ? 250 : 150,
-        y: 270
-    };
+    receiver = sport === 'rugby' ? { x: 250, y: 270 } : footballRoutePosition(0);
     aim = {
         x: sport === 'rugby' ? 380 : 520,
         y: 270
@@ -186,7 +184,7 @@ round = function () {
     receiverRouteElapsed = 0;
     receiverStoppedAt = null;
     footballTimeoutFailed = false;
-    defensiveBack = { x: 205, y: 270 };
+    defensiveBack = { x: Math.min(950, receiver.x + 55), y: receiver.y };
     chargeStartedAt = 0;
     $('route').textContent =
         sport === 'rugby' ? 'ROUTE · 후방 지원 ' + (n + 1) : '';
