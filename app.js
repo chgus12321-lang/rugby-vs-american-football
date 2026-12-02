@@ -28,12 +28,11 @@ function footballRoutePosition(progress){
     if(p<.65)return{x:150+p/.65*520,y:270};
     return{x:670-(p-.65)/.35*100,y:270-(p-.65)/.35*110};
 }
-let footballElapsed=0,defensiveBack={x:95,y:270};
+let defensiveBack={x:205,y:270};
 function draw(now){requestAnimationFrame(draw);if(screen!=='game')return;if(charging)power=Math.min(100,(now-chargeStartedAt)/2000*100);$('meter').style.width=power+'%';$('powerText').textContent='강도 '+Math.round(power)+' / 100';
 const frameDelta=Math.min((now-(aimPreviousFrame||now))/1000,0.05);
 aimPreviousFrame=now;
 if(sport==='football'){
-    footballElapsed+=frameDelta;
     if(!flight){
         let dx=(aimKeys.ArrowRight?1:0)-(aimKeys.ArrowLeft?1:0);
         let dy=(aimKeys.ArrowDown?1:0)-(aimKeys.ArrowUp?1:0);
@@ -56,18 +55,14 @@ if(sport==='football'){
             receiverStoppedAt=null;
             $('timeout').textContent='';
         }
+    }else if(receiverStoppedAt===null){
+        receiverStoppedAt=now;
     }
-    const routeProgress=Math.min(1,receiverRouteElapsed/4.5);
-    if(footballElapsed<5){
-        const followProgress=Math.max(0,routeProgress-0.12);
-        defensiveBack=footballRoutePosition(followProgress);
-        if(routeProgress<0.12)defensiveBack.x-=50*(1-routeProgress/0.12);
+    if(receiverStoppedAt===null||now-receiverStoppedAt<5000){
+        defensiveBack={x:Math.min(950,receiver.x+55),y:receiver.y};
     }else{
-        const previous=footballRoutePosition(Math.max(0,routeProgress-0.02));
-        const next=footballRoutePosition(Math.min(1,routeProgress+0.02));
-        const tangentLength=Math.hypot(next.x-previous.x,next.y-previous.y)||1;
-        const targetX=receiver.x+(next.x-previous.x)/tangentLength*45;
-        const targetY=receiver.y+(next.y-previous.y)/tangentLength*45;
+        const targetX=Math.max(30,receiver.x-45);
+        const targetY=receiver.y;
         const towardX=targetX-defensiveBack.x;
         const towardY=targetY-defensiveBack.y;
         const distance=Math.hypot(towardX,towardY)||1;
@@ -76,7 +71,7 @@ if(sport==='football'){
         defensiveBack.y+=towardY*step;
     }
 }
-if(sport==='football'&&flight&&footballElapsed>=5){
+if(sport==='football'&&flight&&receiverStoppedAt!==null&&now-receiverStoppedAt>=5000){
     const flightProgress=Math.min(1,(now-flight.t)/650);
     const ballX=flight.o.x+(flight.x-flight.o.x)*flightProgress;
     const ballY=flight.o.y+(flight.y-flight.o.y)*flightProgress;
@@ -191,8 +186,7 @@ round = function () {
     receiverRouteElapsed = 0;
     receiverStoppedAt = null;
     footballTimeoutFailed = false;
-    footballElapsed = 0;
-    defensiveBack = { x: 95, y: 270 };
+    defensiveBack = { x: 205, y: 270 };
     chargeStartedAt = 0;
     $('route').textContent =
         sport === 'rugby' ? 'ROUTE · 후방 지원 ' + (n + 1) : '';
