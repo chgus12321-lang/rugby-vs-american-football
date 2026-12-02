@@ -205,7 +205,6 @@ const existingOpenGame = openGame;
     let rugbyKeys = {};
     let rugbyResult = '';
     let rugbyPreviousFrame = 0;
-    let rugbyElapsed = 0;
     const rugbyOpponentSpeedMultiplier = 1.1;
 
     function resetRugbyRun() {
@@ -227,7 +226,6 @@ const existingOpenGame = openGame;
         });
         rugbyKeys = {};
         rugbyResult = '';
-        rugbyElapsed = 0;
         $('rugbyMessage').textContent = '방향키로 상대를 피해 오른쪽 골라인까지 달리세요!';
     }
 
@@ -288,19 +286,29 @@ const existingOpenGame = openGame;
 
         const delta = Math.min((timestamp - (rugbyPreviousFrame || timestamp)) / 1000, 0.05);
         rugbyPreviousFrame = timestamp;
-        rugbyElapsed += delta;
-
         if (!rugbyResult) {
             let dx = (rugbyKeys.right ? 1 : 0) - (rugbyKeys.left ? 1 : 0);
             let dy = (rugbyKeys.down ? 1 : 0) - (rugbyKeys.up ? 1 : 0);
             const magnitude = Math.hypot(dx, dy) || 1;
-            rugbyRunner.x = Math.max(28, Math.min(920, rugbyRunner.x + dx / magnitude * 245 * delta));
-            rugbyRunner.y = Math.max(36, Math.min(504, rugbyRunner.y + dy / magnitude * 245 * delta));
+            rugbyRunner.x = Math.max(28, Math.min(920, rugbyRunner.x + dx / magnitude * 225 * delta));
+            rugbyRunner.y = Math.max(36, Math.min(504, rugbyRunner.y + dy / magnitude * 225 * delta));
 
+            const opponentPositions = rugbyOpponents.map(({ x, y }) => ({ x, y }));
             rugbyOpponents.forEach((opponent, index) => {
-                const towardX = rugbyRunner.x - opponent.x;
-                const towardY = rugbyRunner.y - opponent.y +
-                    Math.sin(rugbyElapsed * 2 + index) * 55;
+                let towardX = rugbyRunner.x - opponent.x;
+                let towardY = rugbyRunner.y - opponent.y;
+                for (let otherIndex = 0; otherIndex < opponentPositions.length; otherIndex++) {
+                    if (otherIndex === index) continue;
+                    const other = opponentPositions[otherIndex];
+                    const awayX = opponent.x - other.x;
+                    const awayY = opponent.y - other.y;
+                    const separation = Math.hypot(awayX, awayY);
+                    if (separation > 0 && separation < 100) {
+                        const strength = (100 - separation) / separation;
+                        towardX += awayX * strength;
+                        towardY += awayY * strength;
+                    }
+                }
                 const distance = Math.hypot(towardX, towardY) || 1;
                 opponent.x += towardX / distance * opponent.speed * delta;
                 opponent.y = Math.max(36, Math.min(504,
