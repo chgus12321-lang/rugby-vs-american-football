@@ -260,7 +260,9 @@ const existingOpenGame = openGame;
     let rugbyKeys = {};
     let rugbyResult = '';
     let rugbyPreviousFrame = 0;
+    let rugbyDashUsed = false;
     const rugbyOpponentSpeedMultiplier = 1.2;
+    const rugbyDashDistance = 100;
 
     function resetRugbyRun() {
         rugbyRunner = { x: 65, y: 270 };
@@ -281,6 +283,7 @@ const existingOpenGame = openGame;
         });
         rugbyKeys = {};
         rugbyResult = '';
+        rugbyDashUsed = false;
         $('rugbyMessage').textContent = '방향키로 상대를 피해 오른쪽 골라인까지 달리세요!';
     }
 
@@ -306,6 +309,21 @@ const existingOpenGame = openGame;
             ArrowUp: 'up',
             ArrowDown: 'down'
         };
+        if (event.code === 'Space') {
+            event.preventDefault();
+            event.stopImmediatePropagation();
+            if (event.repeat || rugbyResult || rugbyDashUsed) return;
+            const dx = (rugbyKeys.right ? 1 : 0) - (rugbyKeys.left ? 1 : 0);
+            const dy = (rugbyKeys.down ? 1 : 0) - (rugbyKeys.up ? 1 : 0);
+            const magnitude = Math.hypot(dx, dy);
+            if (!magnitude) return;
+            rugbyDashUsed = true;
+            rugbyRunner.x = Math.max(28, Math.min(920,
+                rugbyRunner.x + dx / magnitude * rugbyDashDistance));
+            rugbyRunner.y = Math.max(36, Math.min(504,
+                rugbyRunner.y + dy / magnitude * rugbyDashDistance));
+            return;
+        }
         if (directions[event.key]) {
             event.preventDefault();
             event.stopImmediatePropagation();
