@@ -258,3 +258,44 @@
     background: #ffffff;
     color: #101b28;
 }
+/* 경기장 인터랙션 효과 개선 */
+#arena .hot {
+    cursor: pointer;
+}
+
+#arena .hot .shape {
+    transition: filter 0.2s ease, transform 0.2s ease;
+}
+
+/* 마우스 오버 강조 효과 */
+#arena .hot:hover .shape {
+    filter: brightness(1.15) drop-shadow(0 0 6px rgba(255, 255, 255, 0.4));
+}
+
+/* 클릭 시 반응 효과 */
+#arena .hot:active .shape {
+    filter: brightness(0.85);
+}
+
+/* 키보드 접근성 개선 */
+#arena .hot:focus-visible .shape {
+    filter: drop-shadow(0 0 8px #ffffff);
+}
+
+/* 상단 메뉴 클릭 효과 */
+#stadium button:active {
+    transform: translateY(0) scale(0.96);
+}
+
+#stadium button:focus-visible {
+    outline: 2px solid #ffffff;
+    outline-offset: 3px;
+}
+
+/* 애니메이션 최소화 설정 지원 */
+@media (prefers-reduced-motion: reduce) {
+    #arena .hot .shape,
+    #stadium button {
+        transition: none;
+    }
+}
