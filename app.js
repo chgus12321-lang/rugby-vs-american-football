@@ -41,6 +41,10 @@ function footballMiniRoutePoint(point,start,maxX,maxY){
         y:455+(point.y-start.y)/maxY*35
     };
 }
+function flightDuration(flightState){
+    const distance=Math.hypot(flightState.x-flightState.o.x,flightState.y-flightState.o.y);
+    return Math.max(1,distance/900*4000);
+}
 let defensiveBack={x:205,y:270},passFlightResolved=false;
 function draw(now){requestAnimationFrame(draw);if(screen!=='game')return;if(charging)power=Math.min(100,(now-chargeStartedAt)/2000*100);$('meter').style.width=power+'%';$('powerText').textContent='강도 '+Math.round(power)+' / 100';
 const frameDelta=Math.min((now-(aimPreviousFrame||now))/1000,0.05);
@@ -84,7 +88,7 @@ if(sport==='football'){
     }
 }
 if(sport==='football'&&flight&&receiverStoppedAt!==null&&now-receiverStoppedAt>=5000){
-    const flightProgress=Math.min(1,(now-flight.t)/650);
+    const flightProgress=Math.min(1,(now-flight.t)/flightDuration(flight));
     const ballX=flight.o.x+(flight.x-flight.o.x)*flightProgress;
     const ballY=flight.o.y+(flight.y-flight.o.y)*flightProgress;
     if(Math.hypot(ballX-defensiveBack.x,ballY-defensiveBack.y)<34){
@@ -149,7 +153,7 @@ if(sport==='football'){
 c.strokeStyle='#e1e8ed';c.setLineDash([8,8]);c.beginPath();c.moveTo(o.x,o.y);c.lineTo(aim.x,aim.y);c.stroke();c.setLineDash([]);c.beginPath();c.arc(aim.x,aim.y,12,0,7);c.stroke();c.fillStyle='#fff';c.font='bold 28px sans-serif';c.textAlign='left';c.fillText('목표 거리 '+Math.round(Math.hypot(receiver.x-o.x,receiver.y-o.y)/9)+'% 강도',20,38);c.textAlign='start';
 if(flight&&!passFlightResolved){
     const f=flight;
-    const t=Math.min(1,(now-f.t)/650);
+    const t=Math.min(1,(now-f.t)/flightDuration(f));
     const ballRadius=5+46*4*t*(1-t);
     dot(f.o.x+(f.x-f.o.x)*t,f.o.y+(f.y-f.o.y)*t,'#8e4927','',ballRadius);
     if(t===1){
