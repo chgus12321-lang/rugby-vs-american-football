@@ -41,7 +41,7 @@ function footballMiniRoutePoint(point,start,maxX,maxY){
         y:455+(point.y-start.y)/maxY*35
     };
 }
-let defensiveBack={x:205,y:270};
+let defensiveBack={x:205,y:270},passFlightResolved=false;
 function draw(now){requestAnimationFrame(draw);if(screen!=='game')return;if(charging)power=Math.min(100,(now-chargeStartedAt)/2000*100);$('meter').style.width=power+'%';$('powerText').textContent='강도 '+Math.round(power)+' / 100';
 const frameDelta=Math.min((now-(aimPreviousFrame||now))/1000,0.05);
 aimPreviousFrame=now;
@@ -51,25 +51,24 @@ if(sport==='football'){
         let dy=(aimKeys.ArrowDown?1:0)-(aimKeys.ArrowUp?1:0);
         const magnitude=Math.hypot(dx,dy)||1;
         move(dx/magnitude*245*frameDelta,dy/magnitude*245*frameDelta);
+    }
+    if(receiverRouteElapsed/4.5<1){
         receiverRouteElapsed+=frameDelta;
         Object.assign(receiver,footballRoutePosition(receiverRouteElapsed/4.5));
-
-        if(receiverRouteElapsed/4.5>=1){
-            if(receiverStoppedAt===null)receiverStoppedAt=now;
-            const remaining=Math.max(0,5-(now-receiverStoppedAt)/1000);
-            $('timeout').textContent=footballTimeoutFailed?'':`패스 제한 ${remaining.toFixed(1)}초`;
-            if(!footballTimeoutFailed&&now-receiverStoppedAt>=5000){
-                footballTimeoutFailed=true;
-                $('message').textContent='패스 실패!';
-                total++;
-                $('score').textContent=`성공 ${wins} / 시도 ${total}`;
-            }
-        }else{
-            receiverStoppedAt=null;
-            $('timeout').textContent='';
+    }
+    if(receiverRouteElapsed/4.5>=1){
+        if(receiverStoppedAt===null)receiverStoppedAt=now;
+        const remaining=Math.max(0,5-(now-receiverStoppedAt)/1000);
+        $('timeout').textContent=footballTimeoutFailed?'':`패스 제한 ${remaining.toFixed(1)}초`;
+        if(!footballTimeoutFailed&&now-receiverStoppedAt>=5000){
+            footballTimeoutFailed=true;
+            $('message').textContent='패스 실패!';
+            total++;
+            $('score').textContent=`성공 ${wins} / 시도 ${total}`;
         }
-    }else if(receiverStoppedAt===null){
-        receiverStoppedAt=now;
+    }else{
+        receiverStoppedAt=null;
+        $('timeout').textContent='';
     }
     if(receiverStoppedAt===null||now-receiverStoppedAt<5000){
         defensiveBack={x:Math.min(950,receiver.x+55),y:receiver.y};
@@ -147,7 +146,26 @@ if(sport==='football'){
     c.textAlign='start';
     c.restore();
 }
-c.strokeStyle='#e1e8ed';c.setLineDash([8,8]);c.beginPath();c.moveTo(o.x,o.y);c.lineTo(aim.x,aim.y);c.stroke();c.setLineDash([]);c.beginPath();c.arc(aim.x,aim.y,12,0,7);c.stroke();c.fillStyle='#fff';c.font='bold 28px sans-serif';c.textAlign='left';c.fillText('목표 거리 '+Math.round(Math.hypot(receiver.x-o.x,receiver.y-o.y)/9)+'% 강도',20,38);c.textAlign='start';if(flight){let f=flight,t=Math.min(1,(now-f.t)/650);dot(f.o.x+(f.x-f.o.x)*t,f.o.y+(f.y-f.o.y)*t,'#8e4927','');if(t===1){let legal=sport!=='rugby'||f.x<=o.x,strengthOk=sport!=='football'||(f.targetStrength>0&&Math.abs(f.passPower-f.targetStrength)<=f.targetStrength*0.1),positionOk=Math.hypot(f.x-receiver.x,f.y-receiver.y)<48,ok=legal&&strengthOk&&positionOk;if(ok)wins++;$('message').textContent=ok?'패스 성공!':legal?'패스 실패!':'전방 패스 반칙!';round()}}}requestAnimationFrame(draw);
+c.strokeStyle='#e1e8ed';c.setLineDash([8,8]);c.beginPath();c.moveTo(o.x,o.y);c.lineTo(aim.x,aim.y);c.stroke();c.setLineDash([]);c.beginPath();c.arc(aim.x,aim.y,12,0,7);c.stroke();c.fillStyle='#fff';c.font='bold 28px sans-serif';c.textAlign='left';c.fillText('목표 거리 '+Math.round(Math.hypot(receiver.x-o.x,receiver.y-o.y)/9)+'% 강도',20,38);c.textAlign='start';
+if(flight&&!passFlightResolved){
+    const f=flight;
+    const t=Math.min(1,(now-f.t)/650);
+    dot(f.o.x+(f.x-f.o.x)*t,f.o.y+(f.y-f.o.y)*t,'#8e4927','');
+    if(t===1){
+        const legal=sport!=='rugby'||f.x<=o.x;
+        const strengthOk=sport!=='football'||
+            (f.targetStrength>0&&Math.abs(f.passPower-f.targetStrength)<=f.targetStrength*0.1);
+        const positionOk=Math.hypot(f.x-receiver.x,f.y-receiver.y)<48;
+        const ok=legal&&strengthOk&&positionOk;
+        if(ok)wins++;
+        $('message').textContent=ok?'패스 성공!':legal?'패스 실패!':'전방 패스 반칙!';
+        passFlightResolved=true;
+        if(sport!=='football'||receiverRouteElapsed/4.5>=1)round();
+    }
+}
+if(sport==='football'&&passFlightResolved&&receiverRouteElapsed/4.5>=1)round();
+}
+requestAnimationFrame(draw);
 // 핵심 규칙 비교 화면 전환
 document.getElementById("openComparison").addEventListener("click", () => {
     show("comparison");
@@ -185,6 +203,7 @@ round = function () {
     receiverStoppedAt = null;
     footballTimeoutFailed = false;
     defensiveBack = { x: Math.min(950, receiver.x + 55), y: receiver.y };
+    passFlightResolved = false;
     chargeStartedAt = 0;
     $('route').textContent =
         sport === 'rugby' ? 'ROUTE · 후방 지원 ' + (n + 1) : '';
