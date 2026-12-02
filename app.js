@@ -65,14 +65,9 @@ if(sport==='football'){
 
     const routeProgress=Math.max(0,Math.min(1,receiverRouteElapsed/4.5));
     let miniReceiver;
-    c.setLineDash([6,6]);
-    c.strokeStyle='#ffffff55';
-    c.beginPath();
-    c.moveTo(838,470);
-    c.lineTo(962,470);
-    c.stroke();
-    c.setLineDash([]);
 
+    c.save();
+    if(lastRoute===1)c.translate(0,-35);
     c.strokeStyle='#f6ca67';
     c.fillStyle='#f6ca67';
     c.lineWidth=5;
@@ -83,10 +78,10 @@ if(sport==='football'){
         miniReceiver={x:860+routeProgress*70,y:470-routeProgress*70};
     }
     if(lastRoute===1){
-        c.lineTo(920,470);c.lineTo(920,400);
+        c.lineTo(920,470);c.lineTo(920,500);
         miniReceiver=routeProgress<.55
             ?{x:860+routeProgress/.55*60,y:470}
-            :{x:920,y:470+(routeProgress-.55)/.45*70};
+            :{x:920,y:470+(routeProgress-.55)/.45*30};
     }
     if(lastRoute===2){
         c.lineTo(910,430);c.lineTo(950,390);
@@ -100,7 +95,7 @@ if(sport==='football'){
         else miniReceiver={x:920-(routeProgress-.78)/.22*40,y:400};
     }
     c.stroke();
-    const end=lastRoute===0?[930,400]:lastRoute===1?[920,400]:lastRoute===2?[950,390]:[880,400];
+    const end=lastRoute===0?[930,400]:lastRoute===1?[920,500]:lastRoute===2?[950,390]:[880,400];
     c.beginPath();
     c.moveTo(end[0],end[1]);
     c.lineTo(end[0]-10,end[1]+2);
@@ -116,6 +111,7 @@ if(sport==='football'){
     c.lineWidth=2;
     c.stroke();
 
+    c.restore();
     c.fillStyle='#ffffff';
     c.font='bold 14px sans-serif';
     c.textAlign='center';
@@ -123,7 +119,7 @@ if(sport==='football'){
     c.textAlign='start';
     c.restore();
 }
-c.strokeStyle='#e1e8ed';c.setLineDash([8,8]);c.beginPath();c.moveTo(o.x,o.y);c.lineTo(aim.x,aim.y);c.stroke();c.setLineDash([]);c.beginPath();c.arc(aim.x,aim.y,12,0,7);c.stroke();c.fillStyle='#fff';c.font='bold 28px sans-serif';c.textAlign='left';c.fillText('목표 거리 '+Math.round(Math.hypot(receiver.x-o.x,receiver.y-o.y)/9)+'% 강도',20,38);c.textAlign='start';if(flight){let f=flight,t=Math.min(1,(now-f.t)/650);dot(f.o.x+(f.x-f.o.x)*t,f.o.y+(f.y-f.o.y)*t,'#8e4927','');if(t===1){let legal=sport!=='rugby'||f.x<=o.x,strengthOk=sport!=='football'||Math.abs(f.passPower-f.targetStrength)<=10,positionOk=Math.hypot(f.x-receiver.x,f.y-receiver.y)<48,ok=legal&&strengthOk&&positionOk;if(ok)wins++;$('message').textContent=ok?'패스 성공!':legal?'패스 실패!':'전방 패스 반칙!';round()}}}requestAnimationFrame(draw);
+c.strokeStyle='#e1e8ed';c.setLineDash([8,8]);c.beginPath();c.moveTo(o.x,o.y);c.lineTo(aim.x,aim.y);c.stroke();c.setLineDash([]);c.beginPath();c.arc(aim.x,aim.y,12,0,7);c.stroke();c.fillStyle='#fff';c.font='bold 28px sans-serif';c.textAlign='left';c.fillText('목표 거리 '+Math.round(Math.hypot(receiver.x-o.x,receiver.y-o.y)/9)+'% 강도',20,38);c.textAlign='start';if(flight){let f=flight,t=Math.min(1,(now-f.t)/650);dot(f.o.x+(f.x-f.o.x)*t,f.o.y+(f.y-f.o.y)*t,'#8e4927','');if(t===1){let legal=sport!=='rugby'||f.x<=o.x,strengthOk=sport!=='football'||(f.targetStrength>0&&Math.abs(f.passPower-f.targetStrength)<=f.targetStrength*0.1),positionOk=Math.hypot(f.x-receiver.x,f.y-receiver.y)<48,ok=legal&&strengthOk&&positionOk;if(ok)wins++;$('message').textContent=ok?'패스 성공!':legal?'패스 실패!':'전방 패스 반칙!';round()}}}requestAnimationFrame(draw);
 // 핵심 규칙 비교 화면 전환
 document.getElementById("openComparison").addEventListener("click", () => {
     show("comparison");
@@ -205,8 +201,7 @@ const existingOpenGame = openGame;
     let rugbyKeys = {};
     let rugbyResult = '';
     let rugbyPreviousFrame = 0;
-    let rugbyElapsed = 0;
-    const rugbyOpponentSpeedMultiplier = 1.05;
+    const rugbyOpponentSpeedMultiplier = 1.2;
 
     function resetRugbyRun() {
         rugbyRunner = { x: 65, y: 270 };
@@ -215,11 +210,18 @@ const existingOpenGame = openGame;
             { x: 390, y: 430, speed: 72 },
             { x: 535, y: 190, speed: 68 },
             { x: 680, y: 365, speed: 76 },
-            { x: 825, y: 120, speed: 70 }
+            { x: 825, y: 120, speed: 70 },
+            { x: 320, y: 280, speed: 70 },
+            { x: 455, y: 70, speed: 66 },
+            { x: 575, y: 470, speed: 74 },
+            { x: 720, y: 245, speed: 72 },
+            { x: 890, y: 480, speed: 68 }
         ];
+        rugbyOpponents.forEach(opponent => {
+            opponent.speed *= rugbyOpponentSpeedMultiplier * (0.9 + Math.random() * 0.3);
+        });
         rugbyKeys = {};
         rugbyResult = '';
-        rugbyElapsed = 0;
         $('rugbyMessage').textContent = '방향키로 상대를 피해 오른쪽 골라인까지 달리세요!';
     }
 
@@ -280,23 +282,37 @@ const existingOpenGame = openGame;
 
         const delta = Math.min((timestamp - (rugbyPreviousFrame || timestamp)) / 1000, 0.05);
         rugbyPreviousFrame = timestamp;
-        rugbyElapsed += delta;
-
         if (!rugbyResult) {
             let dx = (rugbyKeys.right ? 1 : 0) - (rugbyKeys.left ? 1 : 0);
             let dy = (rugbyKeys.down ? 1 : 0) - (rugbyKeys.up ? 1 : 0);
             const magnitude = Math.hypot(dx, dy) || 1;
-            rugbyRunner.x = Math.max(28, Math.min(920, rugbyRunner.x + dx / magnitude * 245 * delta));
-            rugbyRunner.y = Math.max(36, Math.min(504, rugbyRunner.y + dy / magnitude * 245 * delta));
+            rugbyRunner.x = Math.max(28, Math.min(920, rugbyRunner.x + dx / magnitude * 225 * delta));
+            rugbyRunner.y = Math.max(36, Math.min(504, rugbyRunner.y + dy / magnitude * 225 * delta));
+            const anticipatedRunner = {
+                x: Math.max(28, Math.min(920, rugbyRunner.x + dx / magnitude * 80)),
+                y: Math.max(36, Math.min(504, rugbyRunner.y + dy / magnitude * 80))
+            };
 
+            const opponentPositions = rugbyOpponents.map(({ x, y }) => ({ x, y }));
             rugbyOpponents.forEach((opponent, index) => {
-                const towardX = rugbyRunner.x - opponent.x;
-                const towardY = rugbyRunner.y - opponent.y +
-                    Math.sin(rugbyElapsed * 2 + index) * 55;
+                let towardX = anticipatedRunner.x - opponent.x;
+                let towardY = anticipatedRunner.y - opponent.y;
+                for (let otherIndex = 0; otherIndex < opponentPositions.length; otherIndex++) {
+                    if (otherIndex === index) continue;
+                    const other = opponentPositions[otherIndex];
+                    const awayX = opponent.x - other.x;
+                    const awayY = opponent.y - other.y;
+                    const separation = Math.hypot(awayX, awayY);
+                    if (separation > 0 && separation < 100) {
+                        const strength = (100 - separation) / separation;
+                        towardX += awayX * strength;
+                        towardY += awayY * strength;
+                    }
+                }
                 const distance = Math.hypot(towardX, towardY) || 1;
-                opponent.x += towardX / distance * opponent.speed * rugbyOpponentSpeedMultiplier * delta;
+                opponent.x += towardX / distance * opponent.speed * delta;
                 opponent.y = Math.max(36, Math.min(504,
-                    opponent.y + towardY / distance * opponent.speed * rugbyOpponentSpeedMultiplier * delta));
+                    opponent.y + towardY / distance * opponent.speed * delta));
 
                 if (Math.hypot(rugbyRunner.x - opponent.x, rugbyRunner.y - opponent.y) < 34) {
                     rugbyResult = '실패! 상대 선수와 부딪혔습니다. 다시 시작해 도전하세요.';
