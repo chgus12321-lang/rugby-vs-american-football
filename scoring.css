@@ -1,0 +1,149 @@
+.scoring-section {
+  font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  color: #1f2937;
+  background-color: #f8fafc;
+  padding: 60px 20px;
+  line-height: 1.6;
+}
+
+.scoring-section .container {
+  max-width: 1080px;
+  margin: 0 auto;
+}
+
+.scoring-section .section-header {
+  text-align: center;
+  margin-bottom: 40px;
+}
+
+.scoring-section .section-header h2 {
+  font-size: 2rem;
+  font-weight: 700;
+  color: #0f172a;
+  margin: 0 0 8px;
+}
+
+.scoring-section .section-header p {
+  color: #64748b;
+  margin: 0;
+}
+
+/* 2단 카드 레이아웃 */
+.scoring-section .sport-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 24px;
+  align-items: start;
+}
+
+.scoring-section .sport-card {
+  background: #ffffff;
+  border-radius: 14px;
+  padding: 28px;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
+  border-top: 5px solid #cbd5e1;
+}
+
+.scoring-section .sport-card.football {
+  border-top-color: #2563eb;
+}
+
+.scoring-section .sport-card.rugby {
+  border-top-color: #059669;
+}
+
+.scoring-section .card-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 20px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.scoring-section .sport-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  font-weight: 700;
+  font-size: 0.9rem;
+  color: #ffffff;
+}
+
+.scoring-section .football .sport-num {
+  background-color: #2563eb;
+}
+
+.scoring-section .rugby .sport-num {
+  background-color: #059669;
+}
+
+.scoring-section .card-header h3 {
+  margin: 0;
+  font-size: 1.3rem;
+  color: #0f172a;
+}
+
+/* 득점 목록 */
+.scoring-section .score-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.scoring-section .score-list li {
+  background-color: #f8fafc;
+  border-radius: 10px;
+  padding: 14px 16px;
+  border: 1px solid #e2e8f0;
+}
+
+.scoring-section .item-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.scoring-section .item-title {
+  font-weight: 700;
+  font-size: 1.05rem;
+  color: #1e293b;
+}
+
+.scoring-section .item-title small {
+  font-weight: 500;
+  color: #64748b;
+  font-size: 0.85rem;
+}
+
+.scoring-section .points {
+  font-weight: 700;
+  font-size: 0.9rem;
+  padding: 3px 10px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.scoring-section .football .points {
+  background-color: #dbeafe;
+  color: #1d4ed8;
+}
+
+.scoring-section .rugby .points {
+  background-color: #d1fae5;
+  color: #047857;
+}
+
+.scoring-section .item-desc {
+  margin: 0;
+  font-size: 0.92rem;
+  color: #475569;
+}
