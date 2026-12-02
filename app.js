@@ -206,7 +206,7 @@ const existingOpenGame = openGame;
     let rugbyResult = '';
     let rugbyPreviousFrame = 0;
     let rugbyElapsed = 0;
-    const rugbyOpponentSpeedMultiplier = 1.05;
+    const rugbyOpponentSpeedMultiplier = 1.1;
 
     function resetRugbyRun() {
         rugbyRunner = { x: 65, y: 270 };
