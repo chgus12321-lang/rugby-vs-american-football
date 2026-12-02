@@ -215,7 +215,12 @@ const existingOpenGame = openGame;
             { x: 390, y: 430, speed: 72 },
             { x: 535, y: 190, speed: 68 },
             { x: 680, y: 365, speed: 76 },
-            { x: 825, y: 120, speed: 70 }
+            { x: 825, y: 120, speed: 70 },
+            { x: 320, y: 280, speed: 70 },
+            { x: 455, y: 70, speed: 66 },
+            { x: 575, y: 470, speed: 74 },
+            { x: 720, y: 245, speed: 72 },
+            { x: 890, y: 480, speed: 68 }
         ];
         rugbyKeys = {};
         rugbyResult = '';
